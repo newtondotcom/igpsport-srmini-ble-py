@@ -84,9 +84,18 @@ async def _run(args: argparse.Namespace) -> int:
                 )
                 print(f"Target {index}: {values or '(empty target)'}")
 
-        print(f"Streaming radar detections from {address}; press Ctrl+C to stop.")
+        raw_log = args.raw_log
+        print(
+            f"Streaming radar detections from {address}; press Ctrl+C to stop."
+            + (f" Raw frames → {raw_log}" if raw_log else "")
+        )
         try:
-            await stream_radar(address, show_targets)
+            await stream_radar(
+                address,
+                show_targets,
+                raw_log=raw_log,
+                heartbeat=args.heartbeat,
+            )
         except asyncio.CancelledError:
             print("Radar stream stopped; broadcast disabled.")
         except KeyboardInterrupt:
@@ -312,6 +321,15 @@ def main() -> None:
         "--address", help="BLE address/identifier; otherwise scan for SR Mini"
     )
     radar_stream.add_argument("--timeout", type=float, default=8.0)
+    radar_stream.add_argument(
+        "--raw-log",
+        help="append every raw NUS notification hex line to this file",
+    )
+    radar_stream.add_argument(
+        "--heartbeat",
+        action="store_true",
+        help="print a status line every 5s with notification counts",
+    )
 
     radar_alert = subparsers.add_parser(
         "radar-alert", help="enable or disable the SR Mini Radar Alert feature"

@@ -24,6 +24,7 @@ uv run srmini info
 uv run srmini radar on
 uv run srmini radar off
 uv run srmini radar-stream
+uv run srmini radar-stream --raw-log ~/srmini-radar-raw.log
 uv run srmini modes
 uv run srmini set-mode high_always --dry-run
 uv run srmini set-mode 1
@@ -49,11 +50,14 @@ Frames are split into ATT-sized writes, matching the app's UART write behavior.
 
 `radar on` and `radar off` use the same smart configuration as the app's
 Intelligent Function Configuration → Radars switch (`BLCS_RADAR`, service 106,
-subservice 4). This is separate from `radar-stream`, which enables the app's
-`PCS_DATA_BROADCAST` setting (Config service 102, subservice 7), subscribes to
-UART notifications, and decodes incoming Radar target packets. Stop it with
-Ctrl+C; it disables data broadcast while disconnecting. Keep `radar on`
-enabled for detections to be generated.
+subservice 4). This is separate from `radar-stream`, which sends the Torqano
+NUS startup (including `PCS_DATA_BROADCAST`, Config service 102, subservice 7)
+with write-without-response, subscribes to UART notifications, and decodes
+incoming Radar target packets. Pass `--heartbeat` to print a status line every
+5s with notification counts. Pass `--raw-log PATH` to append every raw
+notification hex line while cars pass. Stop with Ctrl+C; it disables data
+broadcast while disconnecting.
+Keep `radar on` enabled for detections to be generated.
 
 Decoded radar target fields come from the app's
 `peripheral_radar_target_message`:
